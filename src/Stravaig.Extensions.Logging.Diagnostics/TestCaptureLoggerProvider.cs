@@ -48,6 +48,31 @@ public class TestCaptureLoggerProvider : ILoggerProvider, ICapturedLogs
     }
 
     /// <summary>
+    /// Gets log entries from the specified types' categories in sequence order.
+    /// Each category is included only once.
+    /// </summary>
+    /// <param name="type1">The first type to get log entries for.</param>
+    /// <param name="types">Additional types to get log entries for.</param>
+    /// <returns>The matching log entries, empty if none.</returns>
+    public IReadOnlyList<LogEntry> GetLogEntriesFor(Type type1, params Type[] types)
+    {
+        ArgumentNullException.ThrowIfNull(type1);
+        ArgumentNullException.ThrowIfNull(types);
+
+        var categories = new HashSet<string>(StringComparer.Ordinal) { type1.AsCategoryName() };
+        foreach (var type in types)
+        {
+            ArgumentNullException.ThrowIfNull(type, nameof(types));
+            categories.Add(type.AsCategoryName());
+        }
+
+        var lists = categories.Select(GetLogEntriesFor)
+            .Where(static logs => logs.Count > 0)
+            .ToList();
+        return MergeSortedLogs(lists, lists.Sum(static logs => logs.Count));
+    }
+
+    /// <summary>
     /// Gets a list of log entries captured in the specified category.
     /// </summary>
     /// <typeparam name="T">The type which forms the category name for the logger.</typeparam>
@@ -56,6 +81,36 @@ public class TestCaptureLoggerProvider : ILoggerProvider, ICapturedLogs
     {
         return GetLogEntriesFor(TestCaptureLogger<T>.CategoryNameForType);
     }
+
+    /// <summary>
+    /// Gets log entries from the specified types' categories in sequence order.
+    /// </summary>
+    public IReadOnlyList<LogEntry> GetLogEntriesFor<T1, T2>()
+        => GetLogEntriesFor(typeof(T1), typeof(T2));
+
+    /// <summary>
+    /// Gets log entries from the specified types' categories in sequence order.
+    /// </summary>
+    public IReadOnlyList<LogEntry> GetLogEntriesFor<T1, T2, T3>()
+        => GetLogEntriesFor(typeof(T1), typeof(T2), typeof(T3));
+
+    /// <summary>
+    /// Gets log entries from the specified types' categories in sequence order.
+    /// </summary>
+    public IReadOnlyList<LogEntry> GetLogEntriesFor<T1, T2, T3, T4>()
+        => GetLogEntriesFor(typeof(T1), typeof(T2), typeof(T3), typeof(T4));
+
+    /// <summary>
+    /// Gets log entries from the specified types' categories in sequence order.
+    /// </summary>
+    public IReadOnlyList<LogEntry> GetLogEntriesFor<T1, T2, T3, T4, T5>()
+        => GetLogEntriesFor(typeof(T1), typeof(T2), typeof(T3), typeof(T4), typeof(T5));
+
+    /// <summary>
+    /// Gets log entries from the specified types' categories in sequence order.
+    /// </summary>
+    public IReadOnlyList<LogEntry> GetLogEntriesFor<T1, T2, T3, T4, T5, T6>()
+        => GetLogEntriesFor(typeof(T1), typeof(T2), typeof(T3), typeof(T4), typeof(T5), typeof(T6));
 
     ILogger ILoggerProvider.CreateLogger(string categoryName)
         => CreateLogger(categoryName);
