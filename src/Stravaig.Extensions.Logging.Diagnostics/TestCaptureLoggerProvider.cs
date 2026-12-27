@@ -85,30 +85,55 @@ public class TestCaptureLoggerProvider : ILoggerProvider, ICapturedLogs
     /// <summary>
     /// Gets log entries from the specified types' categories in sequence order.
     /// </summary>
+    /// <typeparam name="T1">The first type to get log entries for.</typeparam>
+    /// <typeparam name="T2">The second type to get log entries for.</typeparam>
+    /// <returns>The matching log entries, empty if none.</returns>
     public IReadOnlyList<LogEntry> GetLogEntriesFor<T1, T2>()
         => GetLogEntriesFor(typeof(T1), typeof(T2));
 
     /// <summary>
     /// Gets log entries from the specified types' categories in sequence order.
     /// </summary>
+    /// <typeparam name="T1">The first type to get log entries for.</typeparam>
+    /// <typeparam name="T2">The second type to get log entries for.</typeparam>
+    /// <typeparam name="T3">The third type to get log entries for.</typeparam>
+    /// <returns>The matching log entries, empty if none.</returns>
     public IReadOnlyList<LogEntry> GetLogEntriesFor<T1, T2, T3>()
         => GetLogEntriesFor(typeof(T1), typeof(T2), typeof(T3));
 
     /// <summary>
     /// Gets log entries from the specified types' categories in sequence order.
     /// </summary>
+    /// <typeparam name="T1">The first type to get log entries for.</typeparam>
+    /// <typeparam name="T2">The second type to get log entries for.</typeparam>
+    /// <typeparam name="T3">The third type to get log entries for.</typeparam>
+    /// <typeparam name="T4">The fourth type to get log entries for.</typeparam>
+    /// <returns>The matching log entries, empty if none.</returns>
     public IReadOnlyList<LogEntry> GetLogEntriesFor<T1, T2, T3, T4>()
         => GetLogEntriesFor(typeof(T1), typeof(T2), typeof(T3), typeof(T4));
 
     /// <summary>
     /// Gets log entries from the specified types' categories in sequence order.
     /// </summary>
+    /// <typeparam name="T1">The first type to get log entries for.</typeparam>
+    /// <typeparam name="T2">The second type to get log entries for.</typeparam>
+    /// <typeparam name="T3">The third type to get log entries for.</typeparam>
+    /// <typeparam name="T4">The fourth type to get log entries for.</typeparam>
+    /// <typeparam name="T5">The fifth type to get log entries for.</typeparam>
+    /// <returns>The matching log entries, empty if none.</returns>
     public IReadOnlyList<LogEntry> GetLogEntriesFor<T1, T2, T3, T4, T5>()
         => GetLogEntriesFor(typeof(T1), typeof(T2), typeof(T3), typeof(T4), typeof(T5));
 
     /// <summary>
     /// Gets log entries from the specified types' categories in sequence order.
     /// </summary>
+    /// <typeparam name="T1">The first type to get log entries for.</typeparam>
+    /// <typeparam name="T2">The second type to get log entries for.</typeparam>
+    /// <typeparam name="T3">The third type to get log entries for.</typeparam>
+    /// <typeparam name="T4">The fourth type to get log entries for.</typeparam>
+    /// <typeparam name="T5">The fifth type to get log entries for.</typeparam>
+    /// <typeparam name="T6">The sixth type to get log entries for.</typeparam>
+    /// <returns>The matching log entries, empty if none.</returns>
     public IReadOnlyList<LogEntry> GetLogEntriesFor<T1, T2, T3, T4, T5, T6>()
         => GetLogEntriesFor(typeof(T1), typeof(T2), typeof(T3), typeof(T4), typeof(T5), typeof(T6));
 
