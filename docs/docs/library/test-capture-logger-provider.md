@@ -37,13 +37,24 @@ An `IReadOnlyList<string>` representing a list of categories created in the prov
 ---
 ## GetLogEntriesFor()
 
-Gets the log entries for the specified category.
+Gets the log entries for one or more categories in the order they were logged.
 
 ### Variants
 
 * `GetLogEntriesFor(string categoryName)`
-* `GetLogEntriesFor(type type)`
+* `GetLogEntriesFor(Type type)`
 * `GetLogEntriesFor<T>()`
+* `GetLogEntriesFor<T1, T2>()` through `GetLogEntriesFor<T1, T2, T3, T4, T5, T6>()`
+* `GetLogEntriesFor(Type type1, params Type[] types)`
+
+Use the generic overloads for up to six types. For types known only at runtime or for more than six types, pass `Type` objects. Both calls below return the same entries.
+
+```csharp
+var logs = logProvider.GetLogEntriesFor<OrderService, PaymentService>();
+var sameLogs = logProvider.GetLogEntriesFor(typeof(OrderService), typeof(PaymentService));
+```
+
+The order of the type arguments does not affect the result. A category is read only once, even if multiple types map to it. Categories without entries are skipped.
 
 #### Returns
 

@@ -8,6 +8,8 @@ Date: ???
 
 ### Features
 
+- Query log entries for multiple types in sequence order with `TestCaptureLoggerProvider.GetLogEntriesFor` (#81).
+
 ### Miscellaneous
 
 ### Dependencies

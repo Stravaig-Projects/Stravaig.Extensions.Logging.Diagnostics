@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using Microsoft.Extensions.Logging;
 using NUnit.Framework;
 using Shouldly;
@@ -8,6 +10,82 @@ namespace Stravaig.Extensions.Logging.Diagnostics.Tests
     [TestFixture]
     public class TestCaptureLoggerProviderTests
     {
+        [TestCase(true)]
+        [TestCase(false)]
+        public void GetLogEntriesForMultipleTypesReturnsOnlySelectedLogsInSequence(bool useGenerics)
+        {
+            using var provider = new TestCaptureLoggerProvider();
+            using var factory = LoggerFactory.Create(builder => builder.AddProvider(provider));
+            var first = factory.CreateLogger<Logger1>();
+            var second = factory.CreateLogger<Logger2>();
+
+            first.LogInformation("One");
+            factory.CreateLogger<Logger3>().LogInformation("Unrelated");
+            second.LogInformation("Two");
+            first.LogInformation("Three");
+
+            var logs = useGenerics
+                ? provider.GetLogEntriesFor<Logger2, Logger1>()
+                : provider.GetLogEntriesFor(typeof(Logger2), typeof(Logger1));
+
+            logs.Select(log => log.OriginalMessage).ShouldBe(new[] { "One", "Two", "Three" });
+        }
+
+        [Test]
+        public void GetLogEntriesForMultipleTypesIncludesEveryTypeArgument()
+        {
+            using var provider = new TestCaptureLoggerProvider();
+            provider.CreateLogger<Logger1>().LogInformation("One");
+            provider.CreateLogger<Logger2>().LogInformation("Two");
+            provider.CreateLogger<Logger3>().LogInformation("Three");
+            provider.CreateLogger<Logger4>().LogInformation("Four");
+            provider.CreateLogger<Logger5>().LogInformation("Five");
+            provider.CreateLogger<Logger6>().LogInformation("Six");
+
+            var all = provider.GetAllLogEntries();
+            provider.GetLogEntriesFor<Logger1, Logger2, Logger3>().ShouldBe(all.Take(3));
+            provider.GetLogEntriesFor<Logger1, Logger2, Logger3, Logger4>().ShouldBe(all.Take(4));
+            provider.GetLogEntriesFor<Logger1, Logger2, Logger3, Logger4, Logger5>().ShouldBe(all.Take(5));
+            provider.GetLogEntriesFor<Logger1, Logger2, Logger3, Logger4, Logger5, Logger6>().ShouldBe(all);
+        }
+
+        [Test]
+        public void GetLogEntriesForMultipleTypesReadsEachCategoryOnlyOnce()
+        {
+            using var provider = new TestCaptureLoggerProvider();
+            provider.CreateLogger<List<int>>().LogInformation("One");
+            provider.CreateLogger<List<string>>().LogInformation("Two");
+
+            var logs = provider.GetLogEntriesFor(typeof(List<int>), typeof(List<int>), typeof(List<string>));
+
+            logs.Select(log => log.OriginalMessage).ShouldBe(new[] { "One", "Two" });
+        }
+
+        [Test]
+        public void GetLogEntriesForMultipleTypesSkipsEmptyAndMissingCategories()
+        {
+            using var provider = new TestCaptureLoggerProvider();
+            provider.CreateLogger<Logger1>();
+            provider.GetLogEntriesFor<Logger1, Logger2>().ShouldBeEmpty();
+
+            provider.CreateLogger<Logger3>().LogInformation("One");
+
+            var logs = provider.GetLogEntriesFor<Logger1, Logger2, Logger3>();
+            logs.Single().OriginalMessage.ShouldBe("One");
+            provider.GetLogEntriesFor(typeof(Logger3), Array.Empty<Type>()).ShouldBe(logs);
+            provider.GetCategories().Count.ShouldBe(2);
+        }
+
+        [Test]
+        public void GetLogEntriesForMultipleTypesRejectsNullArguments()
+        {
+            using var provider = new TestCaptureLoggerProvider();
+
+            Should.Throw<ArgumentNullException>(() => provider.GetLogEntriesFor(null, typeof(Logger1)));
+            Should.Throw<ArgumentNullException>(() => provider.GetLogEntriesFor(typeof(Logger1), null));
+            Should.Throw<ArgumentNullException>(() => provider.GetLogEntriesFor(typeof(Logger1), new Type[] { null }));
+        }
+
         [Test]
         [TestCase(false)]
         [TestCase(true)]
@@ -157,6 +235,12 @@ namespace Stravaig.Extensions.Logging.Diagnostics.Tests
         private class Logger2;
 
         private class Logger3;
+
+        private class Logger4;
+
+        private class Logger5;
+
+        private class Logger6;
         // ReSharper restore ClassNeverInstantiated.Local
     }
 }
