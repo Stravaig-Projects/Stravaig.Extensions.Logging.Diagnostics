@@ -15,6 +15,7 @@ Date: ???
 ### Dependencies
 
 - All targets:
+  - Remove `Microsoft.SourceLink.GitHub`. Source Link is built into the .NET SDK.
 - .NET 9.0 targets:
   - Bump `Microsoft.Extensions.Logging.Abstractions`.
 - .NET 10.0 targets:
