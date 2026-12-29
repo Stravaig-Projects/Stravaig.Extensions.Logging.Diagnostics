@@ -3,42 +3,50 @@ name: Delete branches of closed Dependabot PRs
 # GitHub only deletes a branch automatically when its PR is merged. Dependabot tidies up when a
 # person closes one of its PRs on GitHub, but not when a PR is closed through the API.
 #
-# pull_request_target runs this file from main, even if the PR has conflicts, and with a token that
-# can delete branches. That is only safe because nothing from the PR is checked out or run here.
+# This runs on a schedule rather than when a PR is closed, because GitHub blocks
+# pull_request_target in public repositories, and pull_request doesn't run if the PR has conflicts.
 on:
-  pull_request_target:
-    types: [closed]
+  schedule:
+    - cron: '17 21 * * 1-5' # UTC, after the evening check that closes PRs with nothing left in them
+  workflow_dispatch:
 
 permissions:
   contents: write
+  pull-requests: read
 
 jobs:
-  delete-branch:
-    name: Delete branch
-    # When Dependabot closes its own PR it also deletes the branch, and the token would be read-only.
-    if: >-
-      github.event.pull_request.merged == false
-      && github.event.pull_request.user.login == 'dependabot[bot]'
-      && github.event.pull_request.head.repo.full_name == github.repository
-      && startsWith(github.event.pull_request.head.ref, 'dependabot/')
-      && github.actor != 'dependabot[bot]'
+  delete-branches:
+    name: Delete branches
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
-      - name: Delete the branch if it is still there and unchanged
+      - name: Delete Dependabot branches whose PR was closed without merging
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-          BRANCH: ${{ github.event.pull_request.head.ref }}
-          SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          # An empty list means that the branch has gone. Any other failure stops the job.
-          current=$(gh api "repos/$REPO/git/matching-refs/heads/$BRANCH" \
-            --jq ".[] | select(.ref == \"refs/heads/$BRANCH\") | .object.sha")
-          if [ -z "$current" ]; then
-            echo "$BRANCH has already been deleted."
-          elif [ "$current" != "$SHA" ]; then
-            echo "::warning::$BRANCH has changed since the PR was closed, so it was left alone."
-          else
-            gh api --method DELETE "repos/$REPO/git/refs/heads/$BRANCH"
-            echo "Deleted $BRANCH."
-          fi
+          branches=$(gh api --paginate "repos/$REPO/git/matching-refs/heads/dependabot" \
+            --jq '.[] | select(.ref | startswith("refs/heads/dependabot/"))
+                      | "\(.ref | ltrimstr("refs/heads/")) \(.object.sha)"')
+
+          while read -r branch sha; do
+            [ -n "$branch" ] || continue
+
+            # Dependabot reuses branch names, so go by the newest PR, and leave the branch alone if
+            # any PR is still open or the branch has changed since that PR was closed.
+            pr=$(gh api --method GET "repos/$REPO/pulls" -f state=all -f per_page=100 \
+              -f head="${REPO%%/*}:$branch" \
+              | jq -r --arg sha "$sha" '
+                  if any(.[]; .state == "open") then empty
+                  else max_by(.number) // empty
+                    | select(.user.login == "dependabot[bot]" and .merged_at == null and .head.sha == $sha)
+                    | .number
+                  end')
+
+            if [ -z "$pr" ]; then
+              echo "Kept $branch"
+            else
+              gh api --method DELETE "repos/$REPO/git/refs/heads/$branch"
+              echo "Deleted $branch (PR #$pr was closed without merging)"
+            fi
+          done <<< "$branches"
