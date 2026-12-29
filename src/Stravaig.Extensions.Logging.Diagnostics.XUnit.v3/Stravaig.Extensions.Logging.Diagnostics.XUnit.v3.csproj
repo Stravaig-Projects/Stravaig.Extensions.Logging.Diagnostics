@@ -52,7 +52,7 @@
         <PackageReference Include="Microsoft.SourceLink.GitHub" Version="11.0.101">
             <PrivateAssets>all</PrivateAssets>
         </PackageReference>
-        <PackageReference Include="xunit.v3.extensibility.core" Version="3.2.2" />
+        <PackageReference Include="xunit.v3.extensibility.core" Version="4.0.4" />
     </ItemGroup>
 
 </Project>
