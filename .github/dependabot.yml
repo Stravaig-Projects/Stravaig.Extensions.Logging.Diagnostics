@@ -4,4 +4,17 @@ updates:
     directory: "/src"
     schedule:
       interval: "daily"
+      time: "11:00"
+      timezone: "America/Los_Angeles" # Redmond: 1 hour after the usual Patch Tuesday release
+    cooldown:
+      default-days: 3
+      exclude:
+        - "Microsoft.*"
+        - "System.*"
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "daily"
       time: "14:30"
+      timezone: "Europe/London"
