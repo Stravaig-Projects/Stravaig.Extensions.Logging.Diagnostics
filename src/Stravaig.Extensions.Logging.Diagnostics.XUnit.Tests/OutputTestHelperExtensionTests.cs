@@ -4,10 +4,9 @@ using System.Reflection;
 using Microsoft.Extensions.Logging;
 using NUnit.Framework;
 using Shouldly;
-using Stravaig.Extensions.Logging.Diagnostics.XUnit;
 using Xunit.Abstractions;
 
-namespace Stravaig.Extensions.Logging.Diagnostics.Tests.XUnit;
+namespace Stravaig.Extensions.Logging.Diagnostics.XUnit.Tests;
 
 public class OutputTestHelperExtensionTests
 {
@@ -37,8 +36,8 @@ public class OutputTestHelperExtensionTests
         var logs = logger.GetLogs();
         outputHelper.WriteLogs(logs);
 
-        outputHelper.Messages[0].ShouldBe("[0 Information Stravaig.Extensions.Logging.Diagnostics.Tests.XUnit.OutputTestHelperExtensionTests] This is an information Message.");
-        outputHelper.Messages[1].ShouldBe("[1 Information Stravaig.Extensions.Logging.Diagnostics.Tests.XUnit.OutputTestHelperExtensionTests] This is a Warning Message.");
+        outputHelper.Messages[0].ShouldBe("[0 Information Stravaig.Extensions.Logging.Diagnostics.XUnit.Tests.OutputTestHelperExtensionTests] This is an information Message.");
+        outputHelper.Messages[1].ShouldBe("[1 Information Stravaig.Extensions.Logging.Diagnostics.XUnit.Tests.OutputTestHelperExtensionTests] This is a Warning Message.");
     }
 
     [Test]
@@ -52,8 +51,8 @@ public class OutputTestHelperExtensionTests
 
         outputHelper.WriteLogs(logger);
 
-        outputHelper.Messages[0].ShouldBe("[0 Information Stravaig.Extensions.Logging.Diagnostics.Tests.XUnit.OutputTestHelperExtensionTests] This is an information Message.");
-        outputHelper.Messages[1].ShouldBe("[1 Information Stravaig.Extensions.Logging.Diagnostics.Tests.XUnit.OutputTestHelperExtensionTests] This is a Warning Message.");
+        outputHelper.Messages[0].ShouldBe("[0 Information Stravaig.Extensions.Logging.Diagnostics.XUnit.Tests.OutputTestHelperExtensionTests] This is an information Message.");
+        outputHelper.Messages[1].ShouldBe("[1 Information Stravaig.Extensions.Logging.Diagnostics.XUnit.Tests.OutputTestHelperExtensionTests] This is a Warning Message.");
     }
 
     [Test]

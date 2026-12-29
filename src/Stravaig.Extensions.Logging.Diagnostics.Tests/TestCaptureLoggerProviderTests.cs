@@ -15,6 +15,7 @@ namespace Stravaig.Extensions.Logging.Diagnostics.Tests
         public void GetLogEntriesForMultipleTypesReturnsOnlySelectedLogsInSequence(bool useGenerics)
         {
             using var provider = new TestCaptureLoggerProvider();
+            // ReSharper disable once AccessToDisposedClosure - Will be disposed together with provider.
             using var factory = LoggerFactory.Create(builder => builder.AddProvider(provider));
             var first = factory.CreateLogger<Logger1>();
             var second = factory.CreateLogger<Logger2>();
@@ -28,7 +29,7 @@ namespace Stravaig.Extensions.Logging.Diagnostics.Tests
                 ? provider.GetLogEntriesFor<Logger2, Logger1>()
                 : provider.GetLogEntriesFor(typeof(Logger2), typeof(Logger1));
 
-            logs.Select(log => log.OriginalMessage).ShouldBe(new[] { "One", "Two", "Three" });
+            logs.Select(log => log.OriginalMessage).ShouldBe(["One", "Two", "Three"]);
         }
 
         [Test]
@@ -58,7 +59,7 @@ namespace Stravaig.Extensions.Logging.Diagnostics.Tests
 
             var logs = provider.GetLogEntriesFor(typeof(List<int>), typeof(List<int>), typeof(List<string>));
 
-            logs.Select(log => log.OriginalMessage).ShouldBe(new[] { "One", "Two" });
+            logs.Select(log => log.OriginalMessage).ShouldBe(["One", "Two"]);
         }
 
         [Test]
@@ -81,9 +82,9 @@ namespace Stravaig.Extensions.Logging.Diagnostics.Tests
         {
             using var provider = new TestCaptureLoggerProvider();
 
-            Should.Throw<ArgumentNullException>(() => provider.GetLogEntriesFor(null, typeof(Logger1)));
-            Should.Throw<ArgumentNullException>(() => provider.GetLogEntriesFor(typeof(Logger1), null));
-            Should.Throw<ArgumentNullException>(() => provider.GetLogEntriesFor(typeof(Logger1), new Type[] { null }));
+            Should.Throw<ArgumentNullException>(() => provider.GetLogEntriesFor(null!, typeof(Logger1)));
+            Should.Throw<ArgumentNullException>(() => provider.GetLogEntriesFor(typeof(Logger1), null!));
+            Should.Throw<ArgumentNullException>(() => provider.GetLogEntriesFor(typeof(Logger1), [null]));
         }
 
         [Test]
